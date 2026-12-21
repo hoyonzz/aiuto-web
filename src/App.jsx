@@ -5,12 +5,15 @@ import viteLogo from './assets/vite.svg'
 import './App.css'
 import Greeting from './components/Greeting'
 import EchoInput from './components/EchoInput'
+import { getToken } from './api'
 
 function App() {
   const [count, setCount] = useState(0)
+  const loggedIn = getToken() !== null // 토큰이 있으면 true
 
   return (
     <>
+      <p>{loggedIn ? "로그인됨" : "로그인 필요"}</p>
       <Greeting name="호용" role="백엔드" />
       <Greeting name="민수" />
       <EchoInput />
