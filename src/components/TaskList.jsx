@@ -26,7 +26,7 @@ function TaskList() {
             {error && <p>{error}</p>}
             {!loading && !error && tasks.length === 0 && <p>아직 할 일이 없습니다.</p>}
             <ul>
-                {tasks.map((task) => <li key={task.id}>{task.title}</li>)}
+                {tasks.map((task) => <li key={task.id}>{task.title}{task.due_date && <span>(마감 {task.due_date})</span>}</li>)}
             </ul>
         </section>
     )
