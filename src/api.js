@@ -28,9 +28,12 @@ export async function login(email, password) {
     saveToken(data.access_token)
 }
 
-export async function apiFetch(path) {
+export async function apiFetch(path, options = {}) {
     const res = await fetch(path, {
-        headers: { Authorization: `Bearer ${getToken()}`}
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getToken()}`}
     })
     const data = await res.json()
 
