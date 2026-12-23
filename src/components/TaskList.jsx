@@ -4,6 +4,7 @@ import { apiFetch } from "../api"
 function TaskList() {
     const [tasks, setTasks] = useState([])
     const [error, setError] = useState("")
+    const [loading, setLoading] = useState(true)
     useEffect(() => {
         const load = async () => {
             try {
@@ -11,6 +12,8 @@ function TaskList() {
                 setTasks(data)        
             } catch(err) {
                 setError(err.message)
+            } finally{
+                setLoading(false)
             }
         }
         load()
@@ -18,8 +21,10 @@ function TaskList() {
 
     return (
         <section>
-            <h2>할 일 {tasks.length}개</h2>
+            <h2>할 일</h2>
+            {loading && <p>불러오는 중...</p>}
             {error && <p>{error}</p>}
+            {!loading && !error && tasks.length === 0 && <p>아직 할 일이 없습니다.</p>}
             <ul>
                 {tasks.map((task) => <li key={task.id}>{task.title}</li>)}
             </ul>
