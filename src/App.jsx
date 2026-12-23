@@ -3,7 +3,7 @@ import './App.css'
 import { getToken } from './api'
 import LoginForm from './components/LoginForm'
 import TaskList from './components/TaskList'
-import ScheduleList from './components/scheduleList'
+import ScheduleList from './components/ScheduleList'
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(getToken() !== null)
