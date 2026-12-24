@@ -1,14 +1,17 @@
 import { useState } from "react"
 import { apiFetch, waitForJob } from "../api"
+import ResultCard from "./ResultCard"
 
 function AiInput() {
     const [text, setText] = useState("")
     const [error, setError] = useState("")
     const [processing, SetProcessing] = useState(false)
+    const [card, setCard] = useState(null)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError("")
+        setCard(null)
         SetProcessing(true)
         try {
             const job = await apiFetch("/api/v1/ai/ingest", {
@@ -18,7 +21,7 @@ function AiInput() {
             console.log("접수:", job)
             setText("")
             const result = await waitForJob(job.job_id)
-            console.log("결과:", result)
+            setCard({ text: text, result: result})
         } catch (err) {
             setError(err.message)
         } finally {
@@ -37,6 +40,7 @@ function AiInput() {
             <button type="submit" disabled={processing}>보내기</button>
             {processing && <p>AI가 정리하는 중...</p>}
             {error && <p>{error}</p>}
+            {card && <ResultCard text={card.text} result={card.result} onClose={() => setCard(null)} />}
         </form>
     )
 }
