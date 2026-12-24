@@ -19,6 +19,7 @@ function LoginForm({onLogin}) {
 
     return (
         <form onSubmit={handleSubmit}>
+            <p>로그인이 필요합니다.</p>
             <input 
                 type="email"
                 placeholder="이메일"
