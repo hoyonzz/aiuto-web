@@ -43,3 +43,16 @@ export async function apiFetch(path, options = {}) {
 
     return data
 }
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export async function waitForJob(jobId) {
+    for (let i = 0; i < 60; i++) {
+        const job = await apiFetch(`/api/v1/ai/jobs/${jobId}`)
+        if (job.status === "FAILED" || job.status === "SUCCESS") {
+            return job
+        }
+        await sleep(1000)
+    }
+    throw new Error("처리가 늦어지고 있습니다. 잠시 후 목록을 확인해 주세요.")
+}
