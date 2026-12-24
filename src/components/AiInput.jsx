@@ -2,7 +2,7 @@ import { useState } from "react"
 import { apiFetch, waitForJob } from "../api"
 import ResultCard from "./ResultCard"
 
-function AiInput() {
+function AiInput( {onDone }) {
     const [text, setText] = useState("")
     const [error, setError] = useState("")
     const [processing, SetProcessing] = useState(false)
@@ -18,10 +18,10 @@ function AiInput() {
                 method: "POST",
                 body: JSON.stringify({ text: text}),
             })
-            console.log("접수:", job)
             setText("")
             const result = await waitForJob(job.job_id)
             setCard({ text: text, result: result})
+            onDone()
         } catch (err) {
             setError(err.message)
         } finally {
