@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { apiFetch } from "../api"
 
-function ScheduleList() {
+function ScheduleList( {refreshKey} ) {
     const [schedules, setSchedules] = useState([])
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(true)
@@ -10,6 +10,7 @@ function ScheduleList() {
             try {
                 const data = await apiFetch("/api/v1/schedules")
                 setSchedules(data)
+                setError("")
             } catch(err) {
                 setError(err.message)
             } finally {
@@ -17,7 +18,7 @@ function ScheduleList() {
             }
         }
         load()
-    }, [])
+    }, [refreshKey])
 
     return (
         <section>

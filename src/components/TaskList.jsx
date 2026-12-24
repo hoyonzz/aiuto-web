@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { apiFetch } from "../api"
 
-function TaskList() {
+function TaskList( {refreshKey }) {
     const [tasks, setTasks] = useState([])
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(true)
@@ -9,7 +9,8 @@ function TaskList() {
         const load = async () => {
             try {
                 const data = await apiFetch("/api/v1/tasks")
-                setTasks(data)        
+                setTasks(data)
+                setError("")        
             } catch(err) {
                 setError(err.message)
             } finally{
@@ -17,7 +18,7 @@ function TaskList() {
             }
         }
         load()
-    }, [])
+    }, [refreshKey])
 
     return (
         <section>
