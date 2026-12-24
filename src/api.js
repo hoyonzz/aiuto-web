@@ -12,36 +12,48 @@ export function clearToken() {
     localStorage.removeItem(TOKEN_KEY)
 }
 
-export async function login(email, password) {
-    // 1. 로그인 요청 보내기
-    const res = await fetch("/api/v1/auth/login", {
-        method: "POST", body: new URLSearchParams({
-            username: email, password: password
-        })
-    })
-    const data = await res.json()
-    
-    if (!res.ok) {
-        throw new Error(data.message)
+async function request(path, options) {
+    const res = await fetch(path, options)
+
+    let data
+    try {
+        data = await res.json()
+    } catch {
+        data = null
     }
 
+    if (res.ok) {
+        return data
+    }
+    if (res.status === 401 && getToken()) {
+        clearToken()
+        window.location.reload()
+    }
+    if (data) {
+        throw new Error(data.message)
+    }
+    if (res.status === 429) {
+        throw new Error("요청이 너무 많습니다. 약 1분 뒤에 다시 시도해 주세요.")
+    }
+    throw new Error("서버가 불안정합니다. 잠시 후 다시 이용해 주세요.")
+}
+
+export async function login(email, password) {
+    const data = await request("/api/v1/auth/login", {
+        method: "POST",
+        body: new URLSearchParams({ username: email, password: password }),
+    })
     saveToken(data.access_token)
 }
 
 export async function apiFetch(path, options = {}) {
-    const res = await fetch(path, {
+    return request(path, {
         ...options,
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${getToken()}`}
+            Authorization: `Bearer ${getToken()}`,
+        },
     })
-    const data = await res.json()
-
-    if (!res.ok) {
-        throw new Error(data.message)
-    }
-
-    return data
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))

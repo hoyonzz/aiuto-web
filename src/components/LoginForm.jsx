@@ -1,24 +1,35 @@
 import { useState } from "react"
 import { login } from "../api"
 
+// 공개 데모 계정
+const DEMO_EMAIL = "demo@example.com"
+const DEMO_PASSWORD = "aiuto-demo-1234"
+
 function LoginForm({onLogin}) {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [error, setError] = useState("")
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
+    const tryLogin = async (loginEmail, loginPassword) => {
         setError("")
-        try{
-            await login(email, password)
+        try {
+            await login(loginEmail, loginPassword)
             onLogin()
         } catch (err) {
             setError(err.message)
         }
     }
 
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        tryLogin(email, password)
+    }
+
     return (
         <form onSubmit={handleSubmit}>
+            <button type="button" onClick={() => tryLogin(DEMO_EMAIL, DEMO_PASSWORD)}>데모로 둘러보기</button>
+            <p>데모는 여러 사람이 함께 씁니다. 개인정보는 입력하지 마세요.</p>
+            <p>로그인이 필요합니다.</p>
             <input 
                 type="email"
                 placeholder="이메일"
