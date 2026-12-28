@@ -21,13 +21,18 @@ function TaskList( {refreshKey }) {
     }, [refreshKey])
 
     return (
-        <section>
-            <h2>할 일</h2>
-            {loading && <p>불러오는 중...</p>}
-            {error && <p>{error}</p>}
-            {!loading && !error && tasks.length === 0 && <p>아직 할 일이 없습니다.</p>}
-            <ul>
-                {tasks.map((task) => <li key={task.id}>{task.title}{task.due_date && <span>(마감 {task.due_date})</span>}</li>)}
+        <section className="section">
+            <h2 className="section__title">할 일</h2>
+            {loading && <p className="hint">불러오는 중...</p>}
+            {error && <p className="error">{error}</p>}
+            {!loading && !error && tasks.length === 0 && <p className="hint">아직 할 일이 없습니다.</p>}
+            <ul className="list">
+                {tasks.map((task) => (
+                    <li key={task.id} className="card card--task">
+                        <span className="card__title">{task.title}</span>
+                        {task.due_date && <span className="card__meta">마감 {task.due_date}</span>}
+                    </li>
+                ))}
             </ul>
         </section>
     )

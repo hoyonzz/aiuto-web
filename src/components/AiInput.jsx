@@ -30,16 +30,18 @@ function AiInput( {onDone }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            <input
-                type="text"
-                placeholder="예시: 내일 오후 3시에 치과 예약하기"
+        <form className="write-form" onSubmit={handleSubmit}>
+            <textarea
+                aria-label="떠오른 것"
+                rows="3"
+                placeholder="예: 내일 오후 3시 치과"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
             />
-            <button type="submit" disabled={processing}>보내기</button>
-            {processing && <p>AI가 정리하는 중...</p>}
-            {error && <p>{error}</p>}
+            <p className="hint">일정, 할 일, 메모로 알아서 나눠 둘게요</p>
+            <button type="submit" className="button button--main" disabled={processing}>적어 두기</button>
+            {processing && <p className="hint">AI가 정리하는 중...</p>}
+            {error && <p className="error" role="alert">{error}</p>}
             {card && <ResultCard text={card.text} result={card.result} onClose={() => setCard(null)} />}
         </form>
     )

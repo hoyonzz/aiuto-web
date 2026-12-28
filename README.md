@@ -5,12 +5,12 @@
 적어 둔 내용을 AI가 할 일·일정·메모로 정리해 주는 비서 **Aiuto**의 웹 화면이다.
 API 서버와 AI 처리, 배포 구성은 백엔드 레포 [Aiuto-v2](https://github.com/hoyonzz/Aiuto-v2)에 있다.
 
-**바로 써 보기**: https://aiutoapp.com — 가입 없이 **데모로 둘러보기**로 들어간다.
+**바로 써 보기**: https://aiutoapp.com — **가입 없이 둘러보기**로 들어간다.
 데모 계정은 여러 사람이 함께 쓰므로 개인 정보는 적지 않는다.
 
 ## 지금 되는 것
 
-- 데모 로그인, 이메일 로그인, 로그아웃
+- 가입 없이 둘러보기, 이메일 로그인, 로그아웃
 - 내용 적기 → 처리 중 표시 → AI가 어떻게 정리했는지 알려 주는 결과 카드
 - 할 일·다가오는 일정 목록, 정리가 끝나면 자동으로 새로 불러오기
 - 실패, 요청이 너무 많을 때(429), 로그인 만료 안내
@@ -44,12 +44,23 @@ npm run dev
 
 ```
 src/
-├── api.js              API 호출, 토큰 저장, 작업 상태 확인
-├── App.jsx             로그인 여부에 따라 화면을 고름
+├── api.js                API 호출, 토큰 저장, 작업 상태 확인
+├── App.jsx               로그인 여부, 보기(view), 설정·적기 시트 열림을 관리
+├── App.css               공통 틀, 메뉴, 시트, 카드, 로그인, 설정 스타일
+├── index.css             색·글꼴 변수와 기본 스타일
 └── components/
-    ├── LoginForm.jsx   로그인, 데모로 둘러보기
-    ├── AiInput.jsx     적기, 처리 중 표시
-    ├── ResultCard.jsx  정리 결과
-    ├── TaskList.jsx    할 일 목록
-    └── ScheduleList.jsx  다가오는 일정 목록
+    ├── LoginScreen.jsx   로그인 화면 머리말과 문구
+    ├── LoginForm.jsx     로그인, 가입 없이 둘러보기
+    ├── Logo.jsx          메모지 얼굴
+    ├── Stamp.jsx         열두 달 우표
+    ├── WeekView.jsx      주간 화면(설정 버튼, 일정, 할 일)
+    ├── ScheduleList.jsx  일정 목록
+    ├── TaskList.jsx      할 일 목록
+    ├── ComingSoon.jsx    일간·월간·메모 자리("곧 열려요")
+    ├── BottomNav.jsx     아래 메뉴
+    ├── WriteButton.jsx   적기 버튼
+    ├── WriteSheet.jsx    아래에서 올라오는 적기 시트
+    ├── AiInput.jsx       적기, 처리 중 표시
+    ├── ResultCard.jsx    정리 결과
+    └── SettingsScreen.jsx 설정(로그아웃)
 ```
