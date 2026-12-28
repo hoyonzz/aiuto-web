@@ -34,15 +34,18 @@ function AiInput( {onDone }) {
             <textarea
                 aria-label="떠오른 것"
                 rows="3"
-                placeholder="예: 내일 오후 3시 치과"
+                placeholder="예: 이번 주말에 대청소하기"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                    setText(e.target.value)
+                    setCard(null)
+                }}
             />
-            <p className="hint">일정, 할 일, 메모로 알아서 나눠 둘게요</p>
+            <p className="hint">떠오른 대로 적어 주세요. 정리는 제가 할게요</p>
             <button type="submit" className="button button--main" disabled={processing}>적어 두기</button>
             {processing && <p className="hint">AI가 정리하는 중...</p>}
             {error && <p className="error" role="alert">{error}</p>}
-            {card && <ResultCard text={card.text} result={card.result} onClose={() => setCard(null)} />}
+            {card && <ResultCard text={card.text} result={card.result} />}
         </form>
     )
 }

@@ -45,6 +45,7 @@ npm run dev
 ```
 src/
 ├── api.js                API 호출, 토큰 저장, 작업 상태 확인
+├── josa.js               받침에 맞춰 을·를 고르기
 ├── App.jsx               로그인 여부, 보기(view), 설정·적기 시트 열림을 관리
 ├── App.css               공통 틀, 메뉴, 시트, 카드, 로그인, 설정 스타일
 ├── index.css             색·글꼴 변수와 기본 스타일
@@ -53,6 +54,7 @@ src/
     ├── LoginForm.jsx     로그인, 가입 없이 둘러보기
     ├── Logo.jsx          메모지 얼굴
     ├── Stamp.jsx         열두 달 우표
+    ├── Postmark.jsx      우표에 찍히는 날짜 소인
     ├── WeekView.jsx      주간 화면(설정 버튼, 일정, 할 일)
     ├── ScheduleList.jsx  일정 목록
     ├── TaskList.jsx      할 일 목록

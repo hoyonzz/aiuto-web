@@ -1,22 +1,22 @@
 import Logo from "./Logo"
 import Stamp from "./Stamp"
+import Postmark from "./Postmark"
 import LoginForm from "./LoginForm"
 
 function LoginScreen({ onLogin }) {
-    // 우표는 오늘 날짜의 달로 고른다
-    const month = new Date().getMonth() + 1
+    const today = new Date()
 
     return (
         <div className="screen screen--login">
             <header className="login-top">
                 <div className="brand">
                     <Logo />
-                    <span className="brand__name">
-                        Aiuto
-                        <span className="brand__sub">아이우토</span>
-                    </span>
+                    <span className="brand__name">Aiuto</span>
                 </div>
-                <Stamp month={month} />
+                <div className="login-stamp">
+                    <Stamp month={today.getMonth() + 1} width={104} />
+                    <Postmark date={today} />
+                </div>
             </header>
             <h1 className="login-title">
                 문득 떠오르면, 적어 두세요.
