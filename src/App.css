@@ -127,17 +127,23 @@
   line-height: 28px;
 }
 
-.brand__sub {
-  display: block;
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--ink-soft);
+.login-stamp {
+  position: relative;
+}
+
+.login-stamp .postmark {
+  position: absolute;
+  left: -58px;
+  bottom: -10px;
+}
+
+.postmark__text {
+  font-family: var(--font-title);
+  font-weight: 700;
 }
 
 .login-title {
-  margin-top: 34px;
+  margin-top: 30px;
   font-family: var(--font-title);
   font-weight: 700;
   font-size: 23px;
@@ -420,25 +426,16 @@
 }
 
 .result {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 14px 18px;
   background: var(--paper);
   border: 1px solid #e9dfcb;
   border-radius: 22px;
-}
-
-.result__text {
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--ink-soft);
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-.result .button {
-  height: 44px;
-  border-radius: 22px;
+.result b {
+  font-family: var(--font-title);
 }
 
 /* ---------- 설정 ---------- */
