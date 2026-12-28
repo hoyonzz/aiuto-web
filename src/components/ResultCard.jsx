@@ -8,15 +8,15 @@ const MESSAGES = {
 
 function ResultCard({ text, result, onClose }) {
     return (
-        <section>
-            <p>입력: {text}</p>
+        <section className="result">
+            <p className="result__text">입력: {text}</p>
             <p>
                 {result.status === "FAILED"
                     ? "정리하지 못했어요. 잠시 후 다시 시도해 주세요."
                     : MESSAGES[result.intent]
                 }
             </p>
-            <button type="button" onClick={onClose}>닫기</button>
+            <button type="button" className="button button--sub" onClick={onClose}>닫기</button>
         </section>
     )
 }
