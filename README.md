@@ -1,16 +1,55 @@
-# React + Vite
+# aiuto-web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+문득 떠오르면, 적어 두세요. Aiuto가 곁에서 챙길게요.
 
-Currently, two official plugins are available:
+적어 둔 내용을 AI가 할 일·일정·메모로 정리해 주는 비서 **Aiuto**의 웹 화면이다.
+API 서버와 AI 처리, 배포 구성은 백엔드 레포 [Aiuto-v2](https://github.com/hoyonzz/Aiuto-v2)에 있다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**바로 써 보기**: https://aiutoapp.com — 가입 없이 **데모로 둘러보기**로 들어간다.
+데모 계정은 여러 사람이 함께 쓰므로 개인 정보는 적지 않는다.
 
-## React Compiler
+## 지금 되는 것
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- 데모 로그인, 이메일 로그인, 로그아웃
+- 내용 적기 → 처리 중 표시 → AI가 어떻게 정리했는지 알려 주는 결과 카드
+- 할 일·다가오는 일정 목록, 정리가 끝나면 자동으로 새로 불러오기
+- 실패, 요청이 너무 많을 때(429), 로그인 만료 안내
 
-## Expanding the ESLint configuration
+## 동작 방식
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+AI 정리는 보통 2초 안팎이면 끝나지만 오류로 다시 시도하면 더 걸릴 수 있어서, 백엔드가 작업 번호를 먼저 돌려주고 뒤에서 처리한다.
+화면은 그 번호로 1초마다 상태를 물어보고(최대 60번), 끝나면 결과 카드를 보여 주고 목록을 다시 불러온다.
+
+모든 API 호출은 `src/api.js`를 거친다. 토큰 저장과 오류 문장을 한곳에서 관리하기 위해서다.
+
+## 기술
+
+React 19 · Vite 8 · JavaScript
+
+## 로컬 실행
+
+Node.js가 필요하다. 백엔드를 먼저 `http://localhost:8000`에 띄운다(Aiuto-v2 README의 '로컬 실행').
+
+```bash
+git clone https://github.com/hoyonzz/aiuto-web.git
+cd aiuto-web
+npm install
+npm run dev
+```
+
+개발 서버가 `/api`로 시작하는 요청을 `localhost:8000`으로 넘긴다(`vite.config.js`).
+배포할 때는 `npm run build`로 만든 `dist`를 Nginx가 API와 같은 도메인에서 서빙한다.
+
+## 구조
+
+```
+src/
+├── api.js              API 호출, 토큰 저장, 작업 상태 확인
+├── App.jsx             로그인 여부에 따라 화면을 고름
+└── components/
+    ├── LoginForm.jsx   로그인, 데모로 둘러보기
+    ├── AiInput.jsx     적기, 처리 중 표시
+    ├── ResultCard.jsx  정리 결과
+    ├── TaskList.jsx    할 일 목록
+    └── ScheduleList.jsx  다가오는 일정 목록
+```
