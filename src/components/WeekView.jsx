@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { apiFetch } from "../api"
 import { isInRange, loadAll, loadDueTasks, loadSchedules } from "../load"
 import { useTaskToggle } from "../useTaskToggle"
@@ -38,18 +37,17 @@ async function loadWeek(weekText) {
     return { schedules, tasks, memos: weekMemos.slice(0, MEMO_COUNT) }
 }
 
-function WeekView({ refreshKey, onChanged, onOpenDay, onOpenSettings, onEdit, onLoaded }) {
-    const [offset, setOffset] = useState(0)
-
+// date는 보는 주에 든 날("YYYY-MM-DD")
+function WeekView({ date, onChangeDate, refreshKey, onChanged, onOpenDay, onOpenSettings, onEdit, onLoaded }) {
     const today = new Date()
-    const weekStart = addDays(startOfWeek(today), offset * 7)
+    const weekStart = startOfWeek(parseDateText(date))
     const weekText = toDateText(weekStart)
 
     const { data, error, setData } = useViewData(loadWeek, weekText, refreshKey, onLoaded)
     const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, onChanged)
 
     const moveTo = (next) => {
-        setOffset(next)
+        onChangeDate(toDateText(next))
         clearTaskError()
     }
 
@@ -61,8 +59,8 @@ function WeekView({ refreshKey, onChanged, onOpenDay, onOpenSettings, onEdit, on
         <>
             <ViewHeader
                 name={weekName(weekStart, today)}
-                arrows={{ prevLabel: "이전 주", nextLabel: "다음 주", onPrev: () => moveTo(offset - 1), onNext: () => moveTo(offset + 1) }}
-                onToday={isSameWeek(weekStart, today) ? undefined : () => moveTo(0)}
+                arrows={{ prevLabel: "이전 주", nextLabel: "다음 주", onPrev: () => moveTo(addDays(weekStart, -7)), onNext: () => moveTo(addDays(weekStart, 7)) }}
+                onToday={isSameWeek(weekStart, today) ? undefined : () => moveTo(today)}
                 title={title}
                 summary={summary}
                 stampMonth={weekStart.getMonth() + 1}

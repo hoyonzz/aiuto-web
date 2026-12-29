@@ -3,11 +3,16 @@ import Stamp from "./Stamp"
 import Postmark from "./Postmark"
 import LoginForm from "./LoginForm"
 
-function LoginScreen({ onLogin }) {
+// turning이면 로그인한 뒤에 넘어가는 중인 첫 장이다
+function LoginScreen({ onLogin, turning, inert, onTurned }) {
     const today = new Date()
 
     return (
-        <div className="screen screen--login">
+        <div
+            className={turning ? "screen screen--login screen--turning" : "screen screen--login"}
+            inert={inert}
+            onAnimationEnd={(e) => e.target === e.currentTarget && onTurned()}
+        >
             <header className="login-top">
                 <div className="brand">
                     <Logo />
