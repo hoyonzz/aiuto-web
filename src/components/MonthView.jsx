@@ -20,10 +20,10 @@ async function loadMonth(month) {
 }
 
 // 보고 있는 달(month)과 고른 날(selected, 없으면 null)은 밖에서 받는다.
-// onChange에는 바뀐 것만 준다
-function MonthView({ month, selected, onChange, refreshKey, onOpenSettings, onEdit, onLoaded }) {
-    const { data, error, setData, reload } = useViewData(loadMonth, month, refreshKey, onLoaded)
-    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, reload)
+// onChange에는 바뀐 것만 준다. calendarOnly면(펼친 화면의 왼쪽) 고른 날 목록 없이 달력만 보인다
+function MonthView({ month, selected, onChange, calendarOnly, refreshKey, onChanged, onOpenSettings, onEdit, onLoaded }) {
+    const { data, error, setData } = useViewData(loadMonth, month, refreshKey, onLoaded)
+    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, onChanged)
 
     const today = new Date()
     const todayText = toDateText(today)
@@ -65,12 +65,13 @@ function MonthView({ month, selected, onChange, refreshKey, onOpenSettings, onEd
                 month={month}
                 today={today}
                 selected={selected}
+                pillCount={calendarOnly ? 2 : 1}
                 schedules={loaded?.schedules ?? []}
                 tasks={loaded?.tasks ?? []}
                 onSelect={select}
             />
             {!loaded && !error && <p className="hint section">불러오는 중...</p>}
-            {loaded && selected && (
+            {!calendarOnly && loaded && selected && (
                 <MonthDayList
                     date={selected}
                     month={month}

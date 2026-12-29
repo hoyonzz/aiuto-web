@@ -6,7 +6,6 @@ import { errorText } from "./errorText"
 export function useViewData(load, key, refreshKey, onLoaded) {
     const [data, setData] = useState(null)
     const [error, setError] = useState("")
-    const [reloadKey, setReloadKey] = useState(0)
 
     // 화면에 반영된 뒤에 알려서, 고치기를 마친 초점을 돌려줄 수 있게 한다
     const onLoadedRef = useRef(onLoaded)
@@ -38,9 +37,7 @@ export function useViewData(load, key, refreshKey, onLoaded) {
         return () => {
             stale = true
         }
-    }, [load, key, refreshKey, reloadKey])
+    }, [load, key, refreshKey])
 
-    const reload = () => setReloadKey((count) => count + 1)
-
-    return { data, error, setData, reload }
+    return { data, error, setData }
 }
