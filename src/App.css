@@ -58,12 +58,6 @@
   color: var(--error);
 }
 
-.coming-soon {
-  padding-top: 80px;
-  text-align: center;
-  color: var(--ink-soft);
-}
-
 /* ---------- 버튼 ---------- */
 .button {
   width: 100%;
@@ -75,6 +69,13 @@
 
 .button--main {
   background: var(--btn-main);
+  font-weight: 700;
+}
+
+/* 되돌릴 수 없는 버튼 */
+.button--danger {
+  background: var(--error);
+  color: #fff;
   font-weight: 700;
 }
 
@@ -208,13 +209,13 @@
   word-break: keep-all;
 }
 
-/* ---------- 주간 ---------- */
-.week-head {
+/* ---------- 머리말과 주간 ---------- */
+.view-head {
   position: relative;
   height: 86px;
 }
 
-.week-nav {
+.view-nav {
   height: 30px;
   margin-left: -9px;
   display: flex;
@@ -222,7 +223,12 @@
 }
 
 /* 보이는 폭은 32px, 누르는 영역은 44px */
-.week-nav__arrow {
+/* 화살표가 없는 머리말(메모) */
+.view-nav--plain {
+  margin-left: 0;
+}
+
+.view-nav__arrow {
   position: relative;
   z-index: 1;
   width: 44px;
@@ -238,7 +244,7 @@
   color: var(--ink-soft);
 }
 
-.week-nav__name {
+.view-nav__name {
   font-family: var(--font-title);
   font-weight: 700;
   font-size: 15px;
@@ -247,7 +253,7 @@
 }
 
 /* 보이는 알약은 28px, 누르는 영역은 44px */
-.week-nav__today {
+.view-nav__today {
   position: relative;
   z-index: 1;
   height: 44px;
@@ -258,7 +264,7 @@
   background: none;
 }
 
-.week-nav__today span {
+.view-nav__today span {
   display: block;
   padding: 0 12px;
   border-radius: 14px;
@@ -268,18 +274,18 @@
 }
 
 /* 제목이 두 줄이 되면 높이를 넘는 개수 줄은 가려진다 */
-.week-head__text {
+.view-head__text {
   height: 56px;
   max-width: calc(100% - 102px);
   margin-top: 1px;
   overflow: hidden;
 }
 
-.week-head--now .week-head__text {
+.view-head--postmark .view-head__text {
   max-width: calc(100% - 134px);
 }
 
-.week-head__title {
+.view-head__title {
   font-family: var(--font-title);
   font-weight: 700;
   font-size: 20px;
@@ -287,13 +293,13 @@
   word-break: keep-all;
 }
 
-.week-head__summary {
+.view-head__summary {
   font-size: 14px;
   line-height: 21px;
   color: var(--ink-soft);
 }
 
-.week-stamp {
+.view-stamp {
   position: absolute;
   top: 12px;
   right: 42px;
@@ -301,21 +307,21 @@
   height: 61px;
 }
 
-.week-stamp svg {
+.view-stamp svg {
   display: block;
 }
 
-.week-stamp .postmark {
+.view-stamp .postmark {
   position: absolute;
   left: -33px;
   bottom: -7px;
 }
 
-.week-stamp .postmark circle:first-of-type {
+.view-stamp .postmark circle:first-of-type {
   fill: var(--paper);
 }
 
-.week-head__settings {
+.view-head__settings {
   position: absolute;
   top: -7px;
   right: -10px;
@@ -323,22 +329,26 @@
 
 /* 좁은 화면: 긴 주 이름과 "오늘"이 우표에 닿지 않게 우표를 내린다 */
 @media (max-width: 440px) {
-  .week-head:not(.week-head--now) .week-stamp {
+  .view-head--away .view-stamp {
     top: 31px;
   }
 }
 
 /* 더 좁은 화면: 제목이 한 줄에 들어가게 우표를 톱니바퀴 쪽으로 붙인다 */
 @media (max-width: 374px) {
-  .week-stamp {
+  .view-stamp {
     right: 34px;
   }
 
-  .week-head__text {
+  .view-head__text {
     max-width: calc(100% - 94px);
   }
 
-  .week-head--now .week-head__text {
+  .view-head__title {
+    font-size: 19px;
+  }
+
+  .view-head--postmark .view-head__text {
     max-width: calc(100% - 124px);
   }
 }
@@ -354,13 +364,25 @@
 }
 
 .days__day {
+  width: 100%;
   height: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   line-height: 18px;
+}
+
+/* 좁은 화면에서도 요일 칸이 44px이 되게 양옆으로 넓힌다 */
+@media (max-width: 374px) {
+  .days {
+    margin-left: -2px;
+    margin-right: -2px;
+  }
 }
 
 .days__day--holiday {
@@ -385,6 +407,12 @@
 .days__day[aria-current='date'] .days__number {
   background: var(--title);
   color: #fff;
+}
+
+/* ---------- 일간 ---------- */
+.day-body {
+  margin-top: 12px;
+  border-top: 1px solid var(--ink);
 }
 
 .list {
@@ -518,6 +546,196 @@
 
 .card--empty {
   background: var(--empty);
+  color: var(--ink-soft);
+}
+
+/* ---------- 월간 ---------- */
+.month {
+  margin-top: 6px;
+}
+
+.month-weekdays,
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month-weekdays {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 14px;
+  text-align: center;
+}
+
+.month-weekdays span:first-child {
+  color: var(--error);
+}
+
+/* 좁은 화면에서도 날짜 칸이 44px이 되게 양옆으로 넓힌다 */
+@media (max-width: 374px) {
+  .month-weekdays,
+  .month-grid {
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+}
+
+.month-cell {
+  min-width: 0;
+  height: 66px;
+  padding: 3px 1px 0;
+  border: 0;
+  border-bottom: 1px solid #ddd7c6;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.month-cell--holiday {
+  color: var(--error);
+}
+
+.month-cell--outside {
+  color: #6b6f7c;
+}
+
+.month-cell--outside.month-cell--holiday {
+  color: #a65a5c;
+}
+
+.month-cell[aria-pressed='true'] {
+  background: #efe9d8;
+}
+
+/* 칸끼리 붙어 있어 초점 테두리는 안쪽에 그린다 */
+.month-cell:focus-visible {
+  outline-offset: -3px;
+}
+
+.month-cell__number {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 14px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.month-cell[aria-current='date'] .month-cell__number {
+  background: var(--title);
+  color: #fff;
+}
+
+.month-pill {
+  width: 100%;
+  flex: none;
+  padding: 0 3px;
+  border-radius: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #23272e;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.month-pill--schedule {
+  background: var(--schedule);
+}
+
+.month-pill--task {
+  background: var(--task);
+}
+
+.month-pill--done {
+  opacity: 0.6;
+}
+
+.month-more {
+  font-size: 11px;
+  line-height: 12px;
+  color: var(--ink-soft);
+}
+
+.month-day {
+  margin-top: 12px;
+}
+
+/* ---------- 메모 ---------- */
+.memo-board {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.memo-board__column {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.memo-card {
+  width: 100%;
+  padding: 15px 18px 12px;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 3px 12px rgba(70, 50, 25, 0.1);
+  text-align: left;
+  font-size: 17px;
+  line-height: 26px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.memo-card--green {
+  background: var(--memo);
+}
+
+.memo-card--soft {
+  background: var(--memo-soft);
+}
+
+.memo-card--a {
+  padding-top: 22px;
+  padding-bottom: 19px;
+}
+
+.memo-card--c {
+  padding-top: 24px;
+  padding-bottom: 21px;
+}
+
+.memo-card--d {
+  padding-top: 20px;
+  padding-bottom: 17px;
+}
+
+/* 여섯 줄까지. 줄바꿈은 적은 그대로 보인다 */
+.memo-card__content {
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+
+.memo-card__day {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--ink-soft);
 }
 

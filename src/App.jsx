@@ -2,18 +2,27 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { getToken, clearToken } from './api'
 import LoginScreen from './components/LoginScreen'
+import { toDateText } from './week'
 import WeekView from './components/WeekView'
-import ComingSoon from './components/ComingSoon'
+import DayView from './components/DayView'
+import MemoView from './components/MemoView'
+import MonthView from './components/MonthView'
 import SettingsScreen from './components/SettingsScreen'
 import BottomNav from './components/BottomNav'
 import WriteButton from './components/WriteButton'
 import WriteSheet from './components/WriteSheet'
 import EditSheet from './components/EditSheet'
 
+// 메뉴를 누르면 언제나 오늘(또는 고른 날)부터 보여 준다
+function startAt(view, day = toDateText(new Date())) {
+  return { view, day, month: day.slice(0, 7), selected: day }
+}
+
 function App() {
   const [loggedIn, setLoggedIn] = useState(getToken() !== null)
   const [refreshKey, setRefreshKey] = useState(0)
-  const [view, setView] = useState('week')
+  // 어느 화면에서 어느 날·달을 보는지. seq가 바뀌면 화면을 처음부터 다시 그린다
+  const [nav, setNav] = useState(() => ({ ...startAt('week'), seq: 0, focusName: false }))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [writeOpen, setWriteOpen] = useState(false)
   const writeButtonRef = useRef(null)
@@ -23,6 +32,15 @@ function App() {
   const [changedKeys, setChangedKeys] = useState([])
   // 고치기를 닫은 뒤 초점을 돌려줄 곳: { opener, key, refreshKey }
   const returnRef = useRef(null)
+
+  const goTo = (view, day, focusName = false) => {
+    setNav((prev) => ({ ...startAt(view, day), seq: prev.seq + 1, focusName }))
+  }
+
+  const closeSettings = () => {
+    setSettingsOpen(false)
+    goTo(nav.view)
+  }
 
   const focusCard = (key) => {
     const card = document.querySelector(`[data-card="${key}"]`)
@@ -61,13 +79,12 @@ function App() {
       // 바꾸지 않고 닫았으면 눌렀던 곳으로
       if (back.opener.isConnected) back.opener.focus()
       else focusCard(back.key)
-    } else if (view === 'week') {
-      return
     } else {
-      writeButtonRef.current?.focus()
+      // 고치거나 지웠으면 다시 불러온 뒤에 handleLoaded가 옮긴다
+      return
     }
     returnRef.current = null
-  }, [editOpen, view])
+  }, [editOpen])
 
   // 시트를 닫으면 키보드 초점을 적기 버튼으로 되돌린다
   const closeWrite = () => {
@@ -83,20 +100,39 @@ function App() {
     setEditOpen(false)
   }
 
+  // 네 화면에 똑같이 주는 것
+  const viewProps = {
+    refreshKey,
+    onOpenSettings: () => setSettingsOpen(true),
+    onEdit: openEdit,
+    onLoaded: handleLoaded,
+  }
+
   let screen
   if (settingsOpen) {
-    screen = <SettingsScreen onClose={() => setSettingsOpen(false)} onLogout={handleLogout} />
-  } else if (view === 'week') {
+    screen = <SettingsScreen onClose={closeSettings} onLogout={handleLogout} />
+  } else if (nav.view === 'week') {
+    screen = <WeekView {...viewProps} onOpenDay={(day) => goTo('day', day, true)} />
+  } else if (nav.view === 'day') {
     screen = (
-      <WeekView
-        refreshKey={refreshKey}
-        onOpenSettings={() => setSettingsOpen(true)}
-        onEdit={openEdit}
-        onLoaded={handleLoaded}
+      <DayView
+        {...viewProps}
+        date={nav.day}
+        onChangeDate={(day) => setNav((prev) => ({ ...prev, day }))}
+        focusName={nav.focusName}
+      />
+    )
+  } else if (nav.view === 'month') {
+    screen = (
+      <MonthView
+        {...viewProps}
+        month={nav.month}
+        selected={nav.selected}
+        onChange={(changes) => setNav((prev) => ({ ...prev, ...changes }))}
       />
     )
   } else {
-    screen = <ComingSoon />
+    screen = <MemoView {...viewProps} />
   }
 
   return (
@@ -104,10 +140,10 @@ function App() {
       <div className="paper">
         {loggedIn ? (
           <>
-            <div className="screen" inert={editOpen}>{screen}</div>
+            <div className="screen" key={settingsOpen ? 'settings' : nav.seq} inert={editOpen}>{screen}</div>
             {!settingsOpen && (
               <div className="dock" inert={editOpen}>
-                <BottomNav view={view} onChange={setView} />
+                <BottomNav view={nav.view} onChange={(view) => goTo(view)} />
                 <WriteButton ref={writeButtonRef} onClick={() => setWriteOpen(true)} />
               </div>
             )}
