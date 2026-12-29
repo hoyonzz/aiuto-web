@@ -78,6 +78,20 @@ export function dueLabel(dueText, today) {
     return `${monthDay}까지`
 }
 
+// 카드의 마감 표시. 앞으로의 날에는 남은 날수를 붙인다. 지난 날은 날짜만 쓴다
+export function dueBadge(dueText, today) {
+    const label = dueLabel(dueText, today)
+    const todayText = toDateText(today)
+    if (!dueText || dueText <= todayText) return label
+    const days = Math.round((parseDateText(dueText) - parseDateText(todayText)) / 86400000)
+    return `${label} · D-${days}`
+}
+
+// 그 달의 한마디
+export function monthPhrase(date) {
+    return MONTH_TITLES[date.getMonth()]
+}
+
 // 머리말 제목. 위에서부터 먼저 맞는 것을 쓴다
 export function weekTitle(weekStart, schedules, tasks) {
     const lastDay = addDays(weekStart, 6)
@@ -89,11 +103,12 @@ export function weekTitle(weekStart, schedules, tasks) {
     if (tasks.length > 0 && tasks.every((task) => task.status === "DONE")) return "이번 주도 잘 챙겼어요"
     if (schedules.length >= 5) return "약속이 많은 주예요"
     if (schedules.length === 0 && tasks.length === 0) return "비어 있는 주예요"
-    return MONTH_TITLES[weekStart.getMonth()]
+    return monthPhrase(weekStart)
 }
 
-function countText(count) {
-    return count <= COUNT_WORDS.length ? `${COUNT_WORDS[count - 1]} 개` : `${count}개`
+// "두 개", "여덟 장". 열까지는 우리말, 그 뒤는 숫자
+export function countText(count, unit = "개") {
+    return count <= COUNT_WORDS.length ? `${COUNT_WORDS[count - 1]} ${unit}` : `${count}${unit}`
 }
 
 // "일정 두 개, 할 일 두 개". 할 일은 안 끝난 것만 센다
