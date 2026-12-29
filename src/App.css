@@ -13,6 +13,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* hidden은 코드나 키보드 입력으로는 스크롤된다. clip은 어떤 경우에도 밀리지 않는다 */
+  overflow: clip;
   background: var(--paper);
   border-radius: 26px;
 }
@@ -167,6 +169,8 @@
 }
 
 .field input {
+  width: 100%;
+  min-width: 0;
   height: 50px;
   padding: 0 18px;
   border: 1px solid var(--line);
@@ -178,6 +182,7 @@
 
 /* 입력창 초점: 테두리 1px + 바깥 그림자 1px = 2px. 크기가 변하지 않아 글자가 움직이지 않는다 */
 .field input:focus-visible,
+.field textarea:focus-visible,
 .write-form textarea:focus-visible {
   outline: none;
   border-color: var(--check-border);
@@ -392,7 +397,7 @@
 }
 
 .card {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 15px;
   display: flex;
@@ -415,6 +420,26 @@
   line-height: 21px;
 }
 
+/* 누르면 고치기가 열리는 카드. 모양은 카드 그대로 */
+.card--button {
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+
+.task-open {
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-radius: 0 15px 15px 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
 .card--schedule {
   padding-top: 8px;
   padding-bottom: 8px;
@@ -431,7 +456,7 @@
 
 .card--task {
   min-height: 46px;
-  padding-left: 0;
+  padding: 0;
   background: var(--task);
 }
 
@@ -540,11 +565,17 @@
 }
 
 .bubble__button {
+  flex: 1;
   height: 44px;
   border: 0;
   border-radius: 22px;
   background: var(--btn-main);
   font-weight: 700;
+}
+
+.bubble__button--sub {
+  background: var(--btn-sub);
+  font-weight: 400;
 }
 
 /* 말풍선이 떠 있어도 목록 끝까지 올려 볼 수 있게 한다 */
@@ -665,7 +696,10 @@
   transition: transform 0.25s ease-out;
 }
 
+/* 자판이 올라오면 그 위로 올린다 (src/keyboard.js) */
 .sheet--open {
+  bottom: calc(8px + max(env(safe-area-inset-bottom), var(--keyboard, 0px)));
+  max-height: calc(100% - 24px - var(--keyboard, 0px));
   transform: none;
 }
 
@@ -717,9 +751,145 @@
   word-break: keep-all;
 }
 
-.write-form__buttons {
+.write-form__buttons,
+.button-row {
   display: flex;
   gap: 10px;
+}
+
+.button[aria-disabled='true'],
+.delete-button[aria-disabled='true'],
+.date-toggle[aria-disabled='true'],
+.text-button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------- 고치기 시트 ---------- */
+.edit-body {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-body .field input,
+.edit-body .field textarea {
+  border-color: #cdb98f;
+}
+
+.field textarea {
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  resize: none;
+}
+
+/* 제목 칸: 한 줄로 시작해 길어지면 늘어난다 */
+.field textarea.title-input {
+  field-sizing: content;
+  min-height: 50px;
+  max-height: 122px;
+}
+
+.field textarea.edit-original {
+  background: var(--empty);
+  color: var(--ink-soft);
+}
+
+.date-toggle {
+  align-self: flex-start;
+  height: 44px;
+  margin-top: -4px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--btn-sub);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 440px) {
+  .field-row input {
+    padding: 0 12px;
+  }
+}
+
+.edit-notice {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--ink-soft);
+  word-break: keep-all;
+}
+
+.kinds {
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--btn-sub);
+  border-radius: 26px;
+}
+
+.kinds__item {
+  position: relative;
+}
+
+/* radio는 보이지 않게 두고 칸 전체를 누르게 한다 */
+.kinds__item input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kinds__item span {
+  display: block;
+  height: 44px;
+  border-radius: 22px;
+  line-height: 44px;
+  text-align: center;
+}
+
+.kinds__item input:checked + span {
+  background: #fff;
+  font-weight: 700;
+}
+
+.kinds__item input:focus-visible + span {
+  outline: 3px solid var(--ink);
+}
+
+.delete-button {
+  align-self: center;
+  height: 44px;
+  margin: -4px 0 -8px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  color: var(--error);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- 설정 ---------- */

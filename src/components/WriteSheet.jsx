@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { apiFetch, waitForJob } from "../api"
+import { itemKey } from "../edit"
 import { errorText } from "../errorText"
 import { describeResult } from "../result"
 import AiInput from "./AiInput"
@@ -11,11 +12,11 @@ const FAILED_MESSAGE = "방금 적은 글은 아직 정리하지 못했어요. �
 
 // 아래에서 올라오는 적기 시트와, 정리 결과를 알려 주는 말풍선.
 // 시트는 닫아도 화면 밖으로만 내려가서, 처리 중인 요청이 끝까지 이어진다.
-function WriteSheet({ open, hideBubble, onOpen, onClose, onDone }) {
+function WriteSheet({ open, hideBubble, inertBubble, changedKeys, onOpen, onClose, onDone, onEdit }) {
     const [text, setText] = useState("")
     const [status, setStatus] = useState("idle")
     const [errorMessage, setErrorMessage] = useState("")
-    // null | { type: "done", name, rest } | { type: "late" }
+    // null | { type: "done", sentence } | { type: "late" }
     const [notice, setNotice] = useState(null)
     const sheetRef = useRef(null)
     // 요청이 끝났을 때 시트가 열려 있는지 알기 위한 값
@@ -34,7 +35,8 @@ function WriteSheet({ open, hideBubble, onOpen, onClose, onDone }) {
     // 열리면 입력창으로 초점을 옮긴다
     useEffect(() => {
         if (open) {
-            sheetRef.current.querySelector("textarea").focus()
+            // preventScroll: 시트가 올라오기 전에 초점을 주면 브라우저가 바탕 종이를 밀어 올린다
+            sheetRef.current.querySelector("textarea").focus({ preventScroll: true })
         }
     }, [open])
 
@@ -95,7 +97,7 @@ function WriteSheet({ open, hideBubble, onOpen, onClose, onDone }) {
             onDone()
             const sentence = await describeResult(job)
             setText("")
-            setNotice({ type: "done", ...sentence })
+            setNotice({ type: "done", sentence })
         } else {
             onDone()
             setNotice({ type: "late" })
@@ -105,30 +107,42 @@ function WriteSheet({ open, hideBubble, onOpen, onClose, onDone }) {
     }
 
     let message = null
-    let action = null
+    let actions = []
+    // 말풍선이 말한 것을 고치거나 지웠으면 더 말하지 않는다
+    const sentence = notice?.type === "done" ? notice.sentence : null
+    const outdated = sentence?.item && changedKeys.includes(itemKey(sentence.type, sentence.item.id))
     if (!open && status === "busy") {
         message = "적은 걸 정리하고 있어요"
     } else if (!open && status === "failed") {
         message = FAILED_MESSAGE
-        action = { label: "다시 볼래요", onClick: onOpen }
+        actions = [{ label: "다시 볼래요", onClick: onOpen }]
     } else if (!open && notice?.type === "late") {
         message = LATE_MESSAGE
-        action = { label: "알겠어요", onClick: dismissNotice }
-    } else if (!open && notice?.type === "done") {
+        actions = [{ label: "알겠어요", onClick: dismissNotice }]
+    } else if (!open && sentence && !outdated) {
         message = (
             <>
-                {notice.name && <b>{notice.name}</b>}
-                {notice.rest}
+                {sentence.name && <b>{sentence.name}</b>}
+                {sentence.rest}
             </>
         )
-        action = { label: "맞아요", onClick: dismissNotice }
+        actions = [{ label: "맞아요", onClick: dismissNotice }]
+        // 만들어진 것을 불러왔을 때만 고칠 수 있다
+        if (sentence.item) {
+            actions.push({
+                label: "고칠래요",
+                onClick: (e) => onEdit(sentence.type, sentence.item, e.currentTarget),
+            })
+        }
     }
 
     const title = status === "failed" ? "지금은 정리가 안 돼요" : "뭐가 떠올랐어요?"
 
     return (
         <>
-            {!hideBubble && <Bubble action={action}>{message}</Bubble>}
+            {!hideBubble && (
+                <Bubble actions={actions} inert={inertBubble}>{message}</Bubble>
+            )}
             <div
                 className={open ? "backdrop backdrop--open" : "backdrop"}
                 aria-hidden="true"

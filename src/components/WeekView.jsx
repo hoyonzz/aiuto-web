@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { apiFetch } from "../api"
 import { errorText } from "../errorText"
 import { addDays, countLine, parseDateText, startOfWeek, toDateText, weekTitle } from "../week"
@@ -64,7 +64,7 @@ async function loadWeek(weekText) {
     return { weekText, schedules, tasks, memos: weekMemos.slice(0, MEMO_COUNT) }
 }
 
-function WeekView({ refreshKey, onOpenSettings }) {
+function WeekView({ refreshKey, onOpenSettings, onEdit, onLoaded }) {
     const [offset, setOffset] = useState(0)
     const [data, setData] = useState(null)
     const [error, setError] = useState("")
@@ -76,6 +76,15 @@ function WeekView({ refreshKey, onOpenSettings }) {
     const weekStart = addDays(startOfWeek(today), offset * 7)
     const weekText = toDateText(weekStart)
 
+    // 화면에 반영된 뒤에 알려서, 고치기를 마친 초점을 돌려줄 수 있게 한다
+    const onLoadedRef = useRef(onLoaded)
+    useEffect(() => {
+        onLoadedRef.current = onLoaded
+    })
+    useEffect(() => {
+        if (data) onLoadedRef.current(data.refreshKey)
+    }, [data])
+
     useEffect(() => {
         // 주를 빠르게 넘기면 늦게 온 응답은 버린다
         let stale = false
@@ -83,13 +92,14 @@ function WeekView({ refreshKey, onOpenSettings }) {
             try {
                 const loaded = await loadWeek(weekText)
                 if (stale) return
-                setData(loaded)
+                setData({ ...loaded, refreshKey })
                 setError("")
             } catch (err) {
                 if (stale) return
                 // 다른 주의 내용을 이 주의 것처럼 남겨 두지 않는다
                 setData((prev) => (prev?.weekText === weekText ? prev : null))
                 setError(errorText(err))
+                onLoadedRef.current(refreshKey)
             }
         }
         load()
@@ -147,9 +157,9 @@ function WeekView({ refreshKey, onOpenSettings }) {
             {!data && !error && <p className="hint section">불러오는 중...</p>}
             {data && (
                 <>
-                    <ScheduleList schedules={data.schedules} />
-                    <TaskList tasks={data.tasks} today={today} busyIds={busyIds} error={taskError} onToggle={toggleTask} />
-                    <MemoList memos={data.memos} />
+                    <ScheduleList schedules={data.schedules} onEdit={onEdit} />
+                    <TaskList tasks={data.tasks} today={today} busyIds={busyIds} error={taskError} onToggle={toggleTask} onEdit={onEdit} />
+                    <MemoList memos={data.memos} onEdit={onEdit} />
                 </>
             )}
         </>

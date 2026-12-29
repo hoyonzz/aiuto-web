@@ -44,7 +44,7 @@ export async function describeResult(job) {
     if (!sentence || !job.result_ref_id) return saved
     try {
         const item = await apiFetch(`/api/v1/${job.result_ref_type}s/${job.result_ref_id}`)
-        return sentence(item, new Date())
+        return { ...sentence(item, new Date()), type: job.result_ref_type, item }
     } catch {
         return saved
     }
