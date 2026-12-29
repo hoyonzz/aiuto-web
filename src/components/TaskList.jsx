@@ -1,6 +1,7 @@
+import { itemKey } from "../edit"
 import { dueLabel } from "../week"
 
-function TaskList({ tasks, today, busyIds, error, onToggle }) {
+function TaskList({ tasks, today, busyIds, error, onToggle, onEdit }) {
     // 안 끝난 일이 먼저, 끝난 일은 아래에
     const sorted = [...tasks].sort((a, b) => (a.status === "DONE") - (b.status === "DONE"))
 
@@ -21,8 +22,16 @@ function TaskList({ tasks, today, busyIds, error, onToggle }) {
                                 onChange={() => onToggle(task)}
                             />
                         </label>
-                        <span className="card__title">{task.title}</span>
-                        <span className="card__meta">{dueLabel(task.due_date, today)}</span>
+                        <button
+                            type="button"
+                            className="task-open"
+                            aria-haspopup="dialog"
+                            data-card={itemKey("task", task.id)}
+                            onClick={(e) => onEdit("task", task, e.currentTarget)}
+                        >
+                            <span className="card__title">{task.title}</span>
+                            <span className="card__meta">{dueLabel(task.due_date, today)}</span>
+                        </button>
                     </li>
                 ))}
             </ul>
