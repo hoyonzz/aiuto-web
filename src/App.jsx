@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import './App.css'
 import { getToken, clearToken } from './api'
 import LoginScreen from './components/LoginScreen'
@@ -15,6 +15,13 @@ function App() {
   const [view, setView] = useState('week')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [writeOpen, setWriteOpen] = useState(false)
+  const writeButtonRef = useRef(null)
+
+  // 시트를 닫으면 키보드 초점을 적기 버튼으로 되돌린다
+  const closeWrite = () => {
+    setWriteOpen(false)
+    writeButtonRef.current?.focus()
+  }
 
   const handleLogout = () => {
     clearToken()
@@ -41,13 +48,15 @@ function App() {
             {!settingsOpen && (
               <div className="dock">
                 <BottomNav view={view} onChange={setView} />
-                <WriteButton onClick={() => setWriteOpen(true)} />
+                <WriteButton ref={writeButtonRef} onClick={() => setWriteOpen(true)} />
               </div>
             )}
             <WriteSheet
               open={writeOpen}
-              onClose={() => setWriteOpen(false)}
-              onDone={() => setRefreshKey(refreshKey + 1)}
+              hideBubble={settingsOpen}
+              onOpen={() => setWriteOpen(true)}
+              onClose={closeWrite}
+              onDone={() => setRefreshKey((key) => key + 1)}
             />
           </>
         ) : (
