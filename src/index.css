@@ -1,6 +1,5 @@
 :root {
   /* 색 */
-  --cover: #5c2328;
   --paper: #faf8f1;
   --ink: #23304a;
   --ink-soft: #4c5266;
@@ -8,10 +7,13 @@
   --btn-main: #f0c77c;
   --btn-sub: #f3eadb;
   --card: #fffdf8;
-  --schedule: #f2d7d0;
-  --task: #f7e7bf;
-  --memo: #e1e6cf;
+  --schedule: #f7cfbd;
+  --schedule-edge: #dc8f6e;
+  --task: #fae8b4;
+  --memo: #d5e2bb;
   --memo-soft: #eef1e2;
+  --memo-fold: #b3c58d;
+  --memo-soft-fold: #d3dabd;
   --check-border: #a07a34;
   --check-on: #e3bb6b;
   --tab-day: #c0660f;
@@ -37,6 +39,14 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* 표지 색. 다른 곳에는 직접 적지 않는다(index.html의 theme-color만 --cover-2와 같은 값) */
+:root[data-cover='camel'] {
+  --cover-1: #c9a274;
+  --cover-2: #b0875a;
+  --cover-3: #8d6840;
+  --cover-thread: #ecd9b6;
+}
+
 *,
 *::before,
 *::after {
@@ -45,7 +55,7 @@
 
 body {
   margin: 0;
-  background: var(--cover);
+  background: var(--cover-2);
 }
 
 h1,

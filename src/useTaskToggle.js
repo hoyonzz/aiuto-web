@@ -2,8 +2,9 @@ import { useState } from "react"
 import { apiFetch } from "./api"
 import { errorText } from "./errorText"
 
-// 할 일 끝냄 표시와 해제. setData와 reload는 useViewData의 것이고 data.tasks를 고친다
-export function useTaskToggle(setData, reload) {
+// 할 일 끝냄 표시와 해제. setData는 useViewData의 것이고 data.tasks를 고친다.
+// onChanged는 보이는 화면들을 함께 다시 부르게 한다
+export function useTaskToggle(setData, onChanged) {
     const [busyIds, setBusyIds] = useState([])
     const [taskError, setTaskError] = useState("")
 
@@ -21,7 +22,7 @@ export function useTaskToggle(setData, reload) {
                       })
                     : await apiFetch(`/api/v1/tasks/${task.id}/complete`, { method: "PATCH" })
             setData((prev) => prev && { ...prev, tasks: prev.tasks.map((t) => (t.id === saved.id ? saved : t)) })
-            reload()
+            onChanged()
         } catch (err) {
             setTaskError(errorText(err))
         } finally {

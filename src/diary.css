@@ -1,0 +1,305 @@
+/* 펼친 다이어리. 폭 1024px 이상에서 로그인한 화면에만 .frame--book이 붙는다(App.jsx) */
+.book {
+  position: relative;
+  height: 100%;
+}
+
+.frame--book {
+  height: 100dvh;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* 양옆은 색인 탭, 아래는 가름끈이 나오는 자리를 남긴다 */
+.frame--book .book {
+  width: min(1352px, calc(100vw - 108px));
+  height: min(872px, calc(100dvh - 44px));
+  /* 색인 탭을 북커버 뒤에 끼우려고 쌓임 순서를 책 안에 가둔다 */
+  isolation: isolate;
+}
+
+.frame--book .paper {
+  max-width: none;
+  border-radius: 20px;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- 북커버와 종이 ---------- */
+.book__cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background-color: var(--cover-2);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .1 0 0 0 0 .04 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E"),
+    linear-gradient(115deg, rgba(255, 245, 225, 0.2), transparent 40%, rgba(40, 20, 5, 0.2)),
+    repeating-linear-gradient(90deg, var(--cover-3) 0, var(--cover-2) 1.6px, var(--cover-1) 4px, var(--cover-1) 5.4px, var(--cover-2) 7.6px, var(--cover-3) 9px);
+  box-shadow: 0 2px 4px rgba(70, 45, 20, 0.3), 0 24px 50px rgba(80, 55, 30, 0.3);
+}
+
+.book__stitch {
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed var(--cover-thread);
+  border-radius: inherit;
+  opacity: 0.75;
+}
+
+.book__edge {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  width: calc(50% - 15px);
+  background: repeating-linear-gradient(90deg, #efe8d8 0 1px, #d8ceb8 1px 2px);
+}
+
+.book__edge--left {
+  left: 15px;
+  border-radius: 12px 0 0 12px;
+}
+
+.book__edge--right {
+  right: 15px;
+  border-radius: 0 12px 12px 0;
+}
+
+/* 가운데 골과 가름끈은 두 쪽 위에, 시트의 어두운 바탕(z 20) 아래에 둔다 */
+.book__gutter,
+.book__ribbon {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.book__gutter {
+  top: 17px;
+  bottom: 18px;
+  left: 50%;
+  width: 150px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(110, 80, 45, 0.04) 25%, rgba(100, 72, 40, 0.13) 48%, rgba(85, 55, 30, 0.28) 50%, rgba(100, 72, 40, 0.13) 52%, rgba(110, 80, 45, 0.04) 75%, transparent);
+}
+
+.book__ribbon {
+  left: calc(50% + 9px);
+  top: 10px;
+  bottom: -18px;
+  width: 10px;
+  background: linear-gradient(90deg, #e3cda3, #f0e0bd 45%, #e6d1a8);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+  opacity: 0.92;
+}
+
+/* ---------- 두 쪽 ---------- */
+.calendar-page,
+.frame--book .screen {
+  position: absolute;
+  top: 17px;
+  bottom: 18px;
+  width: calc(50% - 22px);
+  overflow-y: auto;
+  background-color: var(--paper);
+}
+
+.calendar-page {
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(30px, 3.6vw, 52px) 20px clamp(24px, 2.8vw, 40px);
+  border-radius: 9px 0 0 9px;
+}
+
+.frame--book .screen {
+  right: 22px;
+  padding: 24px clamp(26px, 3vw, 44px) 110px clamp(36px, 4vw, 58px);
+  border-radius: 0 9px 9px 0;
+  background-image: radial-gradient(circle, rgba(120, 100, 70, 0.17) 0.8px, transparent 1.1px);
+  background-size: 20px 20px;
+  background-position: 10px 6px;
+}
+
+.frame--book .view-head,
+.calendar-page .view-head {
+  flex: none;
+}
+
+/* 우표와 소인은 왼쪽에만. 설정은 색인 탭에 있다 */
+.frame--book .screen .view-stamp,
+.frame--book .view-head__settings {
+  display: none;
+}
+
+.frame--book .screen .view-head__text {
+  max-width: 100%;
+}
+
+.calendar-page .view-stamp {
+  right: 0;
+}
+
+.calendar-page .view-head__text {
+  max-width: calc(100% - 64px);
+}
+
+.calendar-page .view-head--postmark .view-head__text {
+  max-width: calc(100% - 96px);
+}
+
+@media (min-width: 1280px) {
+  .frame--book .view-head__title {
+    font-size: 23px;
+    line-height: 31px;
+  }
+}
+
+/* ---------- 왼쪽 달력: 남는 높이를 주마다 똑같이 나눈다 ---------- */
+.calendar-page .month {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-page .month-grid {
+  flex: 1;
+  grid-auto-rows: minmax(74px, 1fr);
+}
+
+.calendar-page .month-cell {
+  height: auto;
+  padding: 5px 3px 0;
+  gap: 3px;
+}
+
+.calendar-page .month-pill {
+  padding: 0 5px;
+  font-size: 12px;
+}
+
+.calendar-page .month-pill--schedule {
+  padding-left: 3px;
+}
+
+/* 불러오는 중 글이 달력 높이를 바꾸지 않게 겹쳐 둔다 */
+.calendar-page > .section {
+  position: absolute;
+  left: clamp(24px, 2.8vw, 40px);
+  bottom: 0;
+}
+
+/* 높이가 낮아도 6주짜리 달이 한 번에 보이게 */
+@media (max-height: 800px) {
+  .calendar-page {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  /* 두 쪽의 머리말 높이를 맞춘다 */
+  .frame--book .screen {
+    padding-top: 14px;
+  }
+
+  .calendar-page .month-cell {
+    padding-top: 2px;
+    gap: 1px;
+  }
+
+  .calendar-page .month-cell__number {
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+  }
+
+  .calendar-page .month-pill {
+    line-height: 17px;
+  }
+}
+
+/* ---------- 색인 탭: 북커버 뒤에서 나온다. 보이는 폭이 44px 이상이어야 누르기 쉽다 ---------- */
+.side-tabs {
+  position: absolute;
+  z-index: -1;
+  top: 84px;
+  right: -45px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-tabs__item {
+  width: 60px;
+  height: 88px;
+  padding: 0 0 0 15px;
+  border: 0;
+  border-radius: 0 13px 13px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  letter-spacing: 3px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 15px;
+  color: #4c3a26;
+  box-shadow: 1px 3px 7px rgba(70, 45, 25, 0.22);
+}
+
+.side-tabs__item--day {
+  background: #f0c58a;
+}
+
+.side-tabs__item--week {
+  background: #f3d982;
+}
+
+.side-tabs__item--memo {
+  background: #c3d3a0;
+}
+
+.side-tabs__item--settings {
+  height: 72px;
+  margin-top: 14px;
+  background: #e6d9c0;
+}
+
+.side-tabs__item[aria-current='page'] {
+  width: 67px;
+  margin-right: -7px;
+  color: var(--ink);
+}
+
+/* 어두운 바탕이 닿지 않는 탭도 함께 어둡게 */
+.side-tabs[inert] {
+  filter: brightness(0.62);
+}
+
+/* ---------- 적기 버튼, 시트, 말풍선: 오른쪽 쪽 안에 ---------- */
+.frame--book .dock {
+  left: auto;
+  right: 50px;
+  bottom: 44px;
+}
+
+.frame--book .sheet {
+  left: calc(50% + 8px);
+  right: 30px;
+  bottom: 26px;
+  max-height: calc(100% - 52px);
+}
+
+.frame--book .sheet--open {
+  bottom: calc(26px + var(--keyboard, 0px));
+  max-height: calc(100% - 52px - var(--keyboard, 0px));
+}
+
+/* 적기 버튼 위, 오른쪽 쪽의 왼쪽에 */
+.frame--book .bubble-area {
+  left: calc(50% + 18px);
+  right: auto;
+  bottom: 118px;
+  width: min(360px, calc(50% - 50px));
+}

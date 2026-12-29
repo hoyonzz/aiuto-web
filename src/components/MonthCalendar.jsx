@@ -1,22 +1,25 @@
 import { cellLabel, dayItems, monthCells } from "../month"
 import { WEEKDAYS, isHoliday, toDateText } from "../week"
 
-// 날짜 아래 알약: 첫 일정, 없으면 첫 할 일. 둘 이상이면 나머지 개수
-function pill({ schedules, tasks }) {
-    const first = schedules[0] ?? tasks[0]
-    if (!first) return null
-    const rest = schedules.length + tasks.length - 1
-    const kind = schedules[0] ? "schedule" : first.status === "DONE" ? "task month-pill--done" : "task"
+// 날짜 아래 알약: 일정 먼저, 그다음 할 일을 count개까지. 남으면 나머지 개수
+function pills({ schedules, tasks }, count) {
+    const items = [
+        ...schedules.map((item) => ({ item, kind: "schedule" })),
+        ...tasks.map((item) => ({ item, kind: item.status === "DONE" ? "task month-pill--done" : "task" })),
+    ]
+    const rest = items.length - count
 
     return (
         <>
-            <span className={`month-pill month-pill--${kind}`}>{first.title}</span>
+            {items.slice(0, count).map(({ item, kind }) => (
+                <span key={`${kind}:${item.id}`} className={`month-pill month-pill--${kind}`}>{item.title}</span>
+            ))}
             {rest > 0 && <span className="month-more">+{rest}</span>}
         </>
     )
 }
 
-function MonthCalendar({ month, today, selected, schedules, tasks, onSelect }) {
+function MonthCalendar({ month, today, selected, pillCount, schedules, tasks, onSelect }) {
     const todayText = toDateText(today)
 
     return (
@@ -44,7 +47,7 @@ function MonthCalendar({ month, today, selected, schedules, tasks, onSelect }) {
                             onClick={() => onSelect(dateText)}
                         >
                             <span className="month-cell__number">{date.getDate()}</span>
-                            {pill(items)}
+                            {pills(items, pillCount)}
                         </button>
                     )
                 })}

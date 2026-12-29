@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import './App.css'
+import './diary.css'
 import { getToken, clearToken } from './api'
 import LoginScreen from './components/LoginScreen'
 import { toDateText } from './week'
+import { useMediaQuery } from './useMediaQuery'
 import WeekView from './components/WeekView'
 import DayView from './components/DayView'
 import MemoView from './components/MemoView'
@@ -12,11 +15,16 @@ import BottomNav from './components/BottomNav'
 import WriteButton from './components/WriteButton'
 import WriteSheet from './components/WriteSheet'
 import EditSheet from './components/EditSheet'
+import BookFrame from './components/BookFrame'
+import SideTabs from './components/SideTabs'
 
 // 메뉴를 누르면 언제나 오늘(또는 고른 날)부터 보여 준다
 function startAt(view, day = toDateText(new Date())) {
   return { view, day, month: day.slice(0, 7), selected: day }
 }
+
+// 왼쪽 달력은 고치기를 마친 초점을 돌려받지 않는다
+const ignoreLoaded = () => {}
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(getToken() !== null)
@@ -33,14 +41,45 @@ function App() {
   // 고치기를 닫은 뒤 초점을 돌려줄 곳: { opener, key, refreshKey }
   const returnRef = useRef(null)
 
+  // 넓은 화면에서는 다이어리를 펼친다: 왼쪽은 달력, 오른쪽은 고른 메뉴
+  const wide = useMediaQuery('(min-width: 1024px)')
+  const spread = wide && loggedIn
+
+  // 펼친 화면에는 월간 메뉴가 없다. 월간을 보다가 넓히면 고른 날(없으면 오늘)의 일간을 보인다
+  if (spread && nav.view === 'month') {
+    setNav((prev) => ({ ...startAt('day', prev.selected ?? undefined), seq: prev.seq + 1, focusName: false }))
+  }
+
   const goTo = (view, day, focusName = false) => {
-    setNav((prev) => ({ ...startAt(view, day), seq: prev.seq + 1, focusName }))
+    setNav((prev) => {
+      const next = { ...startAt(view, day), seq: prev.seq + 1, focusName }
+      // 펼친 화면의 달력은 일간이 아니면 보던 달에 둔다
+      if (spread && view !== 'day') next.month = prev.month
+      return next
+    })
+  }
+
+  // 탭과 달력은 설정을 연 채로도 누를 수 있다
+  const openView = (view, day) => {
+    setSettingsOpen(false)
+    goTo(view, day)
   }
 
   const closeSettings = () => {
     setSettingsOpen(false)
-    goTo(nav.view)
+    // 펼친 화면에서는 보던 날로 돌아간다
+    if (spread) setNav((prev) => ({ ...prev, focusName: false }))
+    else goTo(nav.view)
   }
+
+  // 왼쪽 달력: 달을 넘기면 달력만 바뀌고, 날을 누르면 오른쪽에 그날의 일간
+  const changeCalendar = ({ month, selected }) => {
+    if (month) setNav((prev) => ({ ...prev, month }))
+    else openView('day', selected)
+  }
+
+  // 일정·할 일·메모가 바뀌면 보이는 화면을 모두 다시 부른다
+  const refresh = () => setRefreshKey((key) => key + 1)
 
   const focusCard = (key) => {
     const card = document.querySelector(`[data-card="${key}"]`)
@@ -88,7 +127,8 @@ function App() {
 
   // 시트를 닫으면 키보드 초점을 적기 버튼으로 되돌린다
   const closeWrite = () => {
-    setWriteOpen(false)
+    // 펼친 화면은 버튼의 inert가 풀린 다음에야 초점을 받는다
+    flushSync(() => setWriteOpen(false))
     writeButtonRef.current?.focus()
   }
 
@@ -100,9 +140,13 @@ function App() {
     setEditOpen(false)
   }
 
+  // 펼친 화면은 시트가 열려 있는 동안 두 쪽 모두 누를 수 없다
+  const blocked = editOpen || (spread && writeOpen)
+
   // 네 화면에 똑같이 주는 것
   const viewProps = {
     refreshKey,
+    onChanged: refresh,
     onOpenSettings: () => setSettingsOpen(true),
     onEdit: openEdit,
     onLoaded: handleLoaded,
@@ -118,7 +162,8 @@ function App() {
       <DayView
         {...viewProps}
         date={nav.day}
-        onChangeDate={(day) => setNav((prev) => ({ ...prev, day }))}
+        // 달력의 고른 날과 달도 따라간다
+        onChangeDate={(day) => setNav((prev) => ({ ...prev, day, selected: day, month: day.slice(0, 7) }))}
         focusName={nav.focusName}
       />
     )
@@ -136,37 +181,62 @@ function App() {
   }
 
   return (
-    <div className="frame">
-      <div className="paper">
-        {loggedIn ? (
-          <>
-            <div className="screen" key={settingsOpen ? 'settings' : nav.seq} inert={editOpen}>{screen}</div>
-            {!settingsOpen && (
-              <div className="dock" inert={editOpen}>
-                <BottomNav view={nav.view} onChange={(view) => goTo(view)} />
-                <WriteButton ref={writeButtonRef} onClick={() => setWriteOpen(true)} />
-              </div>
-            )}
-            <WriteSheet
-              open={writeOpen}
-              hideBubble={settingsOpen}
-              inertBubble={editOpen}
-              changedKeys={changedKeys}
-              onEdit={openEdit}
-              onOpen={() => setWriteOpen(true)}
-              onClose={closeWrite}
-              onDone={() => setRefreshKey((key) => key + 1)}
-            />
-            <EditSheet
-              open={editOpen}
-              target={editTarget}
-              onClose={() => setEditOpen(false)}
-              onSaved={handleSaved}
-              onFailed={() => setRefreshKey((key) => key + 1)}
-            />
-          </>
-        ) : (
-          <LoginScreen onLogin={() => setLoggedIn(true)} />
+    <div className={spread ? 'frame frame--book' : 'frame'}>
+      {/* 좁은 화면과 넓은 화면이 같은 트리를 써서, 창 크기를 바꿔도 적던 글이 남는다 */}
+      <div className="book">
+        {spread && <BookFrame />}
+        <div className="paper">
+          {loggedIn ? (
+            <>
+              {spread && (
+                <div className="calendar-page" inert={blocked}>
+                  <MonthView
+                    calendarOnly
+                    month={nav.month}
+                    selected={!settingsOpen && nav.view === 'day' ? nav.day : null}
+                    onChange={changeCalendar}
+                    refreshKey={refreshKey}
+                    onChanged={refresh}
+                    onLoaded={ignoreLoaded}
+                  />
+                </div>
+              )}
+              <div className="screen" key={settingsOpen ? 'settings' : nav.seq} inert={blocked}>{screen}</div>
+              {!settingsOpen && (
+                <div className="dock" inert={blocked}>
+                  {!spread && <BottomNav view={nav.view} onChange={(view) => goTo(view)} />}
+                  <WriteButton ref={writeButtonRef} onClick={() => setWriteOpen(true)} />
+                </div>
+              )}
+              <WriteSheet
+                open={writeOpen}
+                hideBubble={settingsOpen}
+                inertBubble={editOpen}
+                changedKeys={changedKeys}
+                onEdit={openEdit}
+                onOpen={() => setWriteOpen(true)}
+                onClose={closeWrite}
+                onDone={refresh}
+              />
+              <EditSheet
+                open={editOpen}
+                target={editTarget}
+                onClose={() => setEditOpen(false)}
+                onSaved={handleSaved}
+                onFailed={refresh}
+              />
+            </>
+          ) : (
+            <LoginScreen onLogin={() => setLoggedIn(true)} />
+          )}
+        </div>
+        {spread && (
+          <SideTabs
+            view={settingsOpen ? 'settings' : nav.view}
+            onChange={(view) => openView(view)}
+            onOpenSettings={() => setSettingsOpen(true)}
+            inert={blocked}
+          />
         )}
       </div>
     </div>

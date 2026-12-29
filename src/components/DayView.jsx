@@ -29,15 +29,15 @@ async function loadDay(dateText) {
 }
 
 // date는 보는 날("YYYY-MM-DD"). focusName이면 열릴 때 날짜 머리말에 초점을 둔다
-function DayView({ date, onChangeDate, focusName, refreshKey, onOpenSettings, onEdit, onLoaded }) {
+function DayView({ date, onChangeDate, focusName, refreshKey, onChanged, onOpenSettings, onEdit, onLoaded }) {
     const nameRef = useRef(null)
     const focusOnOpen = useRef(focusName)
     useEffect(() => {
         if (focusOnOpen.current) nameRef.current.focus()
     }, [])
 
-    const { data, error, setData, reload } = useViewData(loadDay, date, refreshKey, onLoaded)
-    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, reload)
+    const { data, error, setData } = useViewData(loadDay, date, refreshKey, onLoaded)
+    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, onChanged)
 
     const today = new Date()
     const todayText = toDateText(today)

@@ -38,15 +38,15 @@ async function loadWeek(weekText) {
     return { schedules, tasks, memos: weekMemos.slice(0, MEMO_COUNT) }
 }
 
-function WeekView({ refreshKey, onOpenDay, onOpenSettings, onEdit, onLoaded }) {
+function WeekView({ refreshKey, onChanged, onOpenDay, onOpenSettings, onEdit, onLoaded }) {
     const [offset, setOffset] = useState(0)
 
     const today = new Date()
     const weekStart = addDays(startOfWeek(today), offset * 7)
     const weekText = toDateText(weekStart)
 
-    const { data, error, setData, reload } = useViewData(loadWeek, weekText, refreshKey, onLoaded)
-    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, reload)
+    const { data, error, setData } = useViewData(loadWeek, weekText, refreshKey, onLoaded)
+    const { busyIds, taskError, toggleTask, clearTaskError } = useTaskToggle(setData, onChanged)
 
     const moveTo = (next) => {
         setOffset(next)

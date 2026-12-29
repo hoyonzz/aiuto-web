@@ -19,10 +19,16 @@
   border-radius: 26px;
 }
 
+/* 넓은 화면: 책상 위에 카멜 테두리를 두른 종이 */
 @media (min-width: 768px) {
+  body {
+    background: radial-gradient(120% 90% at 50% 35%, #f1eadd 0, #e6dccb 60%, #d9cdb8 100%) fixed #e6dccb;
+  }
+
   .paper {
     max-width: 480px;
     margin: 0 auto;
+    box-shadow: 0 0 0 7px var(--cover-2);
   }
 }
 
@@ -468,10 +474,14 @@
   text-align: left;
 }
 
+/* 색만으로 구분하지 않게 모양도 다르게: 일정은 띠, 할 일은 체크박스, 메모는 접힌 귀퉁이 */
 .card--schedule {
   padding-top: 8px;
   padding-bottom: 8px;
+  padding-left: 12px;
   gap: 8px;
+  border-left: 5px solid var(--schedule-edge);
+  border-radius: 6px 15px 15px 6px;
   background: var(--schedule);
 }
 
@@ -532,9 +542,22 @@
 }
 
 .card--memo {
+  position: relative;
   padding-top: 9px;
   padding-bottom: 9px;
+  border-radius: 15px 15px 4px 15px;
   background: var(--memo);
+}
+
+.card--memo::after,
+.memo-card::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(135deg, var(--memo-fold) 50%, var(--paper) 50%);
 }
 
 .card__clamp {
@@ -644,7 +667,11 @@
   line-height: 20px;
 }
 
+/* 띠만큼 글자 자리가 줄지 않게 안쪽 여백을 뺀다 */
 .month-pill--schedule {
+  padding: 0 0 0 1px;
+  border-left: 3px solid var(--schedule-edge);
+  border-radius: 3px 10px 10px 3px;
   background: var(--schedule);
 }
 
@@ -686,10 +713,11 @@
 }
 
 .memo-card {
+  position: relative;
   width: 100%;
   padding: 15px 18px 12px;
   border: 0;
-  border-radius: 24px;
+  border-radius: 24px 24px 4px 24px;
   box-shadow: 0 3px 12px rgba(70, 50, 25, 0.1);
   text-align: left;
   font-size: 17px;
@@ -704,6 +732,10 @@
 
 .memo-card--soft {
   background: var(--memo-soft);
+}
+
+.memo-card--soft::after {
+  background: linear-gradient(135deg, var(--memo-soft-fold) 50%, var(--paper) 50%);
 }
 
 .memo-card--a {
