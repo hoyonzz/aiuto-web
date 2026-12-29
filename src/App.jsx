@@ -5,7 +5,9 @@ import './diary.css'
 import { getToken, clearToken } from './api'
 import LoginScreen from './components/LoginScreen'
 import { toDateText } from './week'
+import { monthCells } from './month'
 import { useMediaQuery } from './useMediaQuery'
+import { prefersStill, useCover } from './useCover'
 import WeekView from './components/WeekView'
 import DayView from './components/DayView'
 import MemoView from './components/MemoView'
@@ -17,10 +19,17 @@ import WriteSheet from './components/WriteSheet'
 import EditSheet from './components/EditSheet'
 import BookFrame from './components/BookFrame'
 import SideTabs from './components/SideTabs'
+import Lining from './components/Lining'
+import ClosedCover from './components/ClosedCover'
 
 // 메뉴를 누르면 언제나 오늘(또는 고른 날)부터 보여 준다
 function startAt(view, day = toDateText(new Date())) {
   return { view, day, month: day.slice(0, 7), selected: day }
+}
+
+// 달력에 그 날이 보이면 달을 그대로 두고, 안 보이면 그 날의 달로 넘긴다
+function monthShowing(month, day) {
+  return monthCells(month).some((date) => toDateText(date) === day) ? month : day.slice(0, 7)
 }
 
 // 왼쪽 달력은 고치기를 마친 초점을 돌려받지 않는다
@@ -41,9 +50,14 @@ function App() {
   // 고치기를 닫은 뒤 초점을 돌려줄 곳: { opener, key, refreshKey }
   const returnRef = useRef(null)
 
-  // 넓은 화면에서는 다이어리를 펼친다: 왼쪽은 달력, 오른쪽은 고른 메뉴
+  // 넓은 화면은 다이어리다. 로그인하면 펼친다: 왼쪽은 달력, 오른쪽은 고른 메뉴
   const wide = useMediaQuery('(min-width: 1024px)')
   const spread = wide && loggedIn
+  const [cover, finishCover] = useCover(wide, loggedIn)
+  // 로그인한 뒤에 첫 장이 넘어가는 중인지
+  const [turning, setTurning] = useState(false)
+  if (turning && !wide) setTurning(false)
+  const firstPage = !loggedIn || turning
 
   // 펼친 화면에는 월간 메뉴가 없다. 월간을 보다가 넓히면 고른 날(없으면 오늘)의 일간을 보인다
   if (spread && nav.view === 'month') {
@@ -53,8 +67,9 @@ function App() {
   const goTo = (view, day, focusName = false) => {
     setNav((prev) => {
       const next = { ...startAt(view, day), seq: prev.seq + 1, focusName }
-      // 펼친 화면의 달력은 일간이 아니면 보던 달에 둔다
-      if (spread && view !== 'day') next.month = prev.month
+      // 펼친 화면의 달력은 되도록 보던 달에 둔다. 주간은 그 주가 보여야 한다
+      if (spread && view === 'week') next.month = monthShowing(prev.month, next.day)
+      if (spread && view === 'memo') next.month = prev.month
       return next
     })
   }
@@ -132,6 +147,11 @@ function App() {
     writeButtonRef.current?.focus()
   }
 
+  const handleLogin = () => {
+    if (wide && !prefersStill()) setTurning(true)
+    setLoggedIn(true)
+  }
+
   const handleLogout = () => {
     clearToken()
     setLoggedIn(false)
@@ -156,7 +176,14 @@ function App() {
   if (settingsOpen) {
     screen = <SettingsScreen onClose={closeSettings} onLogout={handleLogout} />
   } else if (nav.view === 'week') {
-    screen = <WeekView {...viewProps} onOpenDay={(day) => goTo('day', day, true)} />
+    screen = (
+      <WeekView
+        {...viewProps}
+        date={nav.day}
+        onChangeDate={(day) => setNav((prev) => ({ ...prev, day, selected: day, month: monthShowing(prev.month, day) }))}
+        onOpenDay={(day) => goTo('day', day, true)}
+      />
+    )
   } else if (nav.view === 'day') {
     screen = (
       <DayView
@@ -180,13 +207,17 @@ function App() {
     screen = <MemoView {...viewProps} />
   }
 
+  const bookClass = ['book']
+  if (wide && firstPage) bookClass.push(turning ? 'book--turning' : 'book--first')
+  if (cover) bookClass.push('book--covered', `book--${cover}`)
+
   return (
-    <div className={spread ? 'frame frame--book' : 'frame'}>
+    <div className={wide ? 'frame frame--book' : 'frame'}>
       {/* 좁은 화면과 넓은 화면이 같은 트리를 써서, 창 크기를 바꿔도 적던 글이 남는다 */}
-      <div className="book">
-        {spread && <BookFrame />}
+      <div className={bookClass.join(' ')}>
+        {wide && <BookFrame />}
         <div className="paper">
-          {loggedIn ? (
+          {loggedIn && (
             <>
               {spread && (
                 <div className="calendar-page" inert={blocked}>
@@ -194,6 +225,7 @@ function App() {
                     calendarOnly
                     month={nav.month}
                     selected={!settingsOpen && nav.view === 'day' ? nav.day : null}
+                    markedWeek={!settingsOpen && nav.view === 'week' ? nav.day : null}
                     onChange={changeCalendar}
                     refreshKey={refreshKey}
                     onChanged={refresh}
@@ -226,8 +258,17 @@ function App() {
                 onFailed={refresh}
               />
             </>
-          ) : (
-            <LoginScreen onLogin={() => setLoggedIn(true)} />
+          )}
+          {wide && firstPage && <Lining />}
+          {turning && <div className="turn-back" aria-hidden="true" />}
+          {/* 넘어가는 동안에도 같은 첫 장이 그대로 남아 있다 */}
+          {firstPage && (
+            <LoginScreen
+              onLogin={handleLogin}
+              turning={turning}
+              inert={turning || cover !== null}
+              onTurned={() => setTurning(false)}
+            />
           )}
         </div>
         {spread && (
@@ -238,6 +279,7 @@ function App() {
             inert={blocked}
           />
         )}
+        {cover && <ClosedCover onOpened={finishCover} />}
       </div>
     </div>
   )

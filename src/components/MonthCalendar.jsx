@@ -1,5 +1,5 @@
 import { cellLabel, dayItems, monthCells } from "../month"
-import { WEEKDAYS, isHoliday, toDateText } from "../week"
+import { WEEKDAYS, isHoliday, isSameWeek, parseDateText, toDateText } from "../week"
 
 // 날짜 아래 알약: 일정 먼저, 그다음 할 일을 count개까지. 남으면 나머지 개수
 function pills({ schedules, tasks }, count) {
@@ -19,8 +19,9 @@ function pills({ schedules, tasks }, count) {
     )
 }
 
-function MonthCalendar({ month, today, selected, pillCount, schedules, tasks, onSelect }) {
+function MonthCalendar({ month, today, selected, markedWeek, pillCount, schedules, tasks, onSelect }) {
     const todayText = toDateText(today)
+    const marked = markedWeek ? parseDateText(markedWeek) : null
 
     return (
         <div className="month">
@@ -36,6 +37,7 @@ function MonthCalendar({ month, today, selected, pillCount, schedules, tasks, on
                     const classes = ["month-cell"]
                     if (isHoliday(date)) classes.push("month-cell--holiday")
                     if (!dateText.startsWith(month)) classes.push("month-cell--outside")
+                    if (marked && isSameWeek(date, marked)) classes.push("month-cell--week")
                     return (
                         <button
                             key={dateText}

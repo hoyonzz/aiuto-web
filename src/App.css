@@ -587,7 +587,15 @@
   padding: 6px 0;
   border-bottom: 1px solid var(--ink);
   font-size: 14px;
-  text-align: center;
+}
+
+.month-weekdays span {
+  padding-left: 6px;
+}
+
+/* 종이 달력처럼 칸을 나누고 날짜는 왼쪽 위에 둔다 */
+.month-grid {
+  border-left: 1px solid #e4ddcc;
 }
 
 .month-weekdays span:first-child {
@@ -604,15 +612,17 @@
 }
 
 .month-cell {
+  position: relative;
   min-width: 0;
   height: 66px;
-  padding: 3px 1px 0;
+  padding: 3px 2px 0;
   border: 0;
+  border-right: 1px solid #e4ddcc;
   border-bottom: 1px solid #ddd7c6;
   background: transparent;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 1px;
   overflow: hidden;
 }
@@ -639,14 +649,15 @@
 }
 
 .month-cell__number {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: none;
   border-radius: 14px;
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: 16px;
-  line-height: 28px;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: center;
 }
 
 .month-cell[aria-current='date'] .month-cell__number {
@@ -656,6 +667,7 @@
 
 .month-pill {
   width: 100%;
+  text-align: left;
   flex: none;
   padding: 0 3px;
   border-radius: 10px;
@@ -683,7 +695,11 @@
   opacity: 0.6;
 }
 
+/* 남은 개수는 날짜 옆 오른쪽 끝에 */
 .month-more {
+  position: absolute;
+  top: 9px;
+  right: 3px;
   font-size: 11px;
   line-height: 12px;
   color: var(--ink-soft);
