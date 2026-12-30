@@ -792,3 +792,154 @@
     opacity: 0;
   }
 }
+
+/* ---------- 휴대폰: 펼친 다이어리의 오른쪽 쪽 하나를 화면에 채운다 ---------- */
+@media (max-width: 767px) {
+  .frame {
+    background-color: var(--cover-2);
+    background-image: repeating-linear-gradient(90deg, var(--cover-3) 0, var(--cover-2) 1.6px, var(--cover-1) 4px, var(--cover-1) 5.4px, var(--cover-2) 7.6px, var(--cover-3) 9px);
+  }
+
+  /* 책등 쪽(왼쪽)은 덜 둥글다. 오른쪽 아래로는 속지가 겹쳐 보인다 */
+  .paper {
+    border-radius: 8px 22px 22px 8px;
+    background-image: radial-gradient(circle, rgba(120, 100, 70, 0.17) 0.8px, transparent 1.1px);
+    background-size: 20px 20px;
+    background-position: 10px 6px;
+    box-shadow:
+      1px 1px 0 #d8ceb8,
+      2px 2px 0 #f3ecdc,
+      3px 3px 0 #d0c4aa,
+      4px 5px 7px rgba(50, 28, 10, 0.35);
+  }
+
+  /* 책이 접히는 골과 가름끈. 글과 카드 뒤에 둔다 */
+  .paper::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(85, 55, 30, 0.24), rgba(100, 72, 40, 0.09) 35%, transparent);
+  }
+
+  .paper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 5px;
+    width: 7px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #e3cda3, #f0e0bd 45%, #e6d1a8);
+    box-shadow: 1px 0 2px rgba(85, 55, 30, 0.18);
+  }
+
+  .screen {
+    position: relative;
+  }
+}
+
+/* ---------- 휴대폰의 덮인 다이어리: 겉면이 화면을 덮고 있다가 왼쪽으로 넘어간다 ---------- */
+@media (max-width: 767px) {
+  .frame:has(.book--covered) {
+    overflow: clip;
+  }
+
+  .book--closed,
+  .book--opening {
+    transform: none;
+    animation: none;
+  }
+
+  .book--covered::after,
+  .closed-cover__inside,
+  .closed-cover__edge {
+    display: none;
+  }
+
+  /* 화면 가장자리까지 덮는다 */
+  .closed-cover__outside {
+    inset: -7px;
+    width: auto;
+    transform: perspective(1500px) rotateY(0deg);
+  }
+
+  .closed-cover__outside .book__cover {
+    border-radius: 0;
+  }
+
+  .closed-cover__outside::before {
+    left: 24px;
+  }
+
+  .closed-cover__year {
+    right: 0;
+  }
+
+  /* 넘어가며 빛을 등져 어두워지는 겉면 */
+  .closed-cover__outside::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(40, 20, 5, 0.6), rgba(40, 20, 5, 0.25));
+    opacity: 0;
+  }
+
+  /* 표지가 첫 장에 드리우는 그림자 */
+  .closed-cover::before {
+    content: '';
+    position: absolute;
+    z-index: 29;
+    inset: -7px;
+    background: linear-gradient(90deg, rgba(60, 35, 15, 0.5), rgba(60, 35, 15, 0.22) 60%, rgba(60, 35, 15, 0.1));
+  }
+
+  .book--opening .closed-cover__outside {
+    animation: cover-open 1.5s both;
+  }
+
+  .book--opening .closed-cover__outside::after {
+    animation: cover-dim 1.5s ease-in both;
+  }
+
+  .book--opening .closed-cover::before {
+    animation: cover-shadow 1.5s ease-in-out both;
+  }
+
+  /* 손끝으로 살짝 들었다가, 넘어가면서 빨라지고, 끝에서 가볍게 내려앉는다 */
+  @keyframes cover-open {
+    0% {
+      transform: perspective(1500px) rotateY(0deg);
+      animation-timing-function: cubic-bezier(0.35, 0, 0.6, 0.7);
+    }
+
+    30% {
+      transform: perspective(1500px) rotateY(-13deg);
+      animation-timing-function: cubic-bezier(0.35, 0.35, 0.4, 1);
+    }
+
+    100% {
+      transform: perspective(1500px) rotateY(-100deg);
+    }
+  }
+
+  @keyframes cover-dim {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cover-shadow {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* 책 안의 스크롤 막대: 윈도우의 회색 막대 대신 종이에 묻히는 얇은 것 */
+.frame--book .screen,
+.frame--book .calendar-page {
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6a6 transparent;
+}
