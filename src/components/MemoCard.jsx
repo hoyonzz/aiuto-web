@@ -1,5 +1,6 @@
 import { itemKey } from "../edit"
 import { toDateText } from "../week"
+import PinButton from "./PinButton"
 
 // "오늘", "12월 21일", 올해가 아니면 "2025년 12월 21일"
 function writtenDay(createdAt, today) {
@@ -10,9 +11,9 @@ function writtenDay(createdAt, today) {
 }
 
 // tone은 색("green" | "soft"), pad는 위아래 여백("a" ~ "d")
-function MemoCard({ memo, today, tone, pad, onEdit }) {
+function MemoCard({ memo, today, tone, pad, onEdit, pinBusy, onTogglePin }) {
     return (
-        <li>
+        <li className="memo-board__item">
             <button
                 type="button"
                 className={`memo-card memo-card--${tone} memo-card--${pad}`}
@@ -23,6 +24,8 @@ function MemoCard({ memo, today, tone, pad, onEdit }) {
                 <span className="memo-card__content">{memo.content}</span>
                 <span className="memo-card__day">{writtenDay(memo.created_at, today)}</span>
             </button>
+            {/* 카드가 button이라 안에 넣지 못하고 나란히 두어 겹친다 */}
+            <PinButton memo={memo} busy={pinBusy} onToggle={onTogglePin} />
         </li>
     )
 }
