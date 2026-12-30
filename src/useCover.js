@@ -9,17 +9,23 @@ export function prefersStill() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
+// 표지는 펼친 다이어리(wide)와 휴대폰에서 나온다. 그 사이 폭에서는 종이만 가운데 놓여서 덮을 책이 없다
+function hasCover(wide) {
+    return wide || window.matchMedia("(max-width: 767px)").matches
+}
+
 function firstCover(wide) {
     const firstVisit = getToken() === null && sessionStorage.getItem(LOGGED_IN_KEY) === null
-    return wide && firstVisit && !prefersStill() ? "closed" : null
+    return hasCover(wide) && firstVisit && !prefersStill() ? "closed" : null
 }
 
 // 덮인 다이어리의 상태: "closed" → "opening" → null. 처음 열 때 한 번만 나온다
 export function useCover(wide, loggedIn) {
     const [cover, setCover] = useState(() => firstCover(wide))
+    const [startedWide] = useState(wide)
 
-    // 열리는 도중에 좁아지면 그만둔다
-    if (cover && !wide) setCover(null)
+    // 열리는 도중에 책의 모양이 바뀌면 그만둔다
+    if (cover && wide !== startedWide) setCover(null)
 
     useEffect(() => {
         if (loggedIn) sessionStorage.setItem(LOGGED_IN_KEY, "1")
