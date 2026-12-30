@@ -711,7 +711,7 @@
 
 /* ---------- 메모 ---------- */
 .memo-board {
-  margin-top: 12px;
+  margin-top: 20px;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -725,7 +725,11 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
+}
+
+.memo-board__item {
+  position: relative;
 }
 
 .memo-card {
@@ -785,6 +789,70 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--ink-soft);
+}
+
+/* 압정. 카드 오른쪽 위 가장자리에 걸친다 */
+.pin {
+  position: absolute;
+  top: -20px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pin svg {
+  overflow: visible;
+  transform: rotate(7deg);
+}
+
+.pin__needle {
+  fill: none;
+  stroke: #cbbd9f;
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
+
+.pin__body,
+.pin__top {
+  fill: var(--paper);
+  stroke: #cbbd9f;
+  stroke-width: 1.2px;
+}
+
+.pin__shine {
+  display: none;
+  fill: none;
+  stroke: rgba(255, 250, 240, 0.5);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+}
+
+.pin[aria-pressed='true'] svg {
+  filter: drop-shadow(0 2px 2px rgba(70, 50, 25, 0.25));
+}
+
+.pin[aria-pressed='true'] .pin__needle {
+  stroke: #a39680;
+}
+
+.pin[aria-pressed='true'] .pin__body {
+  fill: var(--pin);
+  stroke: none;
+}
+
+.pin[aria-pressed='true'] .pin__top {
+  fill: var(--pin-top);
+  stroke: none;
+}
+
+.pin[aria-pressed='true'] .pin__shine {
+  display: inline;
 }
 
 /* ---------- 말풍선 ---------- */
